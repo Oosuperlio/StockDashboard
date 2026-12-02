@@ -3,6 +3,12 @@
 #
 # 用法：./scripts/signal_scan_runner.sh [args...]
 # 會透傳參數給 signal_scanner.py 並附加 --save
+#
+# 2026-12-02 修正（併發事故後）：
+#   1. 掃描段改用「持鎖」而非「等鎖」：舊版只用 read_only 探測等 prices.ddb 解鎖，
+#      探測通過後仍可能有第二個 writer（daily_downloader）插入，導致 CSV 被覆寫成 header-only。
+#      現以 scripts/db_lock.sh 的 mkdir 原子鎖覆蓋「掃描 + 寫 CSV」整段。
+#   2. git commit/push 前檢查必須在 main；push 前 fetch+rebase；永不 force push。
 
 set -euo pipefail
 
@@ -39,6 +45,18 @@ else
   SCAN_PY_PATH="$SCRIPT_DIR/signal_scanner.py"
 fi
 
+# ── 全域 DB 寫入鎖（與 daily_downloader 共用同一把鎖）───────────────
+# 鎖目錄：$SCRIPT_DIR/.db_write.lock.d（mkdir 原子操作；見 scripts/db_lock.sh）
+# shellcheck source=scripts/db_lock.sh
+source "$SCRIPT_DIR/scripts/db_lock.sh"
+
+# Railway CLI：PATH 找不到時回退到已知的 hermes tools 安裝位置
+if [ -z "${RAILWAY_CLI:-}" ]; then
+  for cand in "$HOME/AppData/Local/hermes/tools"/node-*/railway; do
+    if [ -x "$cand" ]; then RAILWAY_CLI="$cand"; break; fi
+  done
+fi
+
 echo "🔁 [$(date '+%Y-%m-%d %H:%M:%S %Z')] 信號掃描啟動..."
 
 # 步驟 1：清除 Python 位元組碼緩存（確保不使用舊 .pyc）
@@ -49,21 +67,23 @@ find . -type f -name "*.pyc" -delete 2>/dev/null || true
 # 步驟 2：強制重新生成 timestamp 檔案
 touch "$SCRIPT_DIR"/**/*.py 2>/dev/null || true
 
-# 步驟 3：以純淨進程運行（-B 禁止寫入新 pyc），自動附加 --save
+# 步驟 3：取全域 DB 寫入鎖（等不到就明確失敗，絕不靜默繼續寫）
+DB_LOCK_WAIT="${DB_LOCK_TIMEOUT:-900}"
+set +e
+db_lock_acquire "signal_scan:${SCAN_PY_ARGS_LABEL:-$*}" "$DB_LOCK_WAIT"
+LOCK_RC=$?
+set -e
+if [ "$LOCK_RC" != "0" ]; then
+  echo "❌ 無法取得 DB 寫入鎖（exit=$LOCK_RC）— 中止掃描：避免與 daily_downloader 併發寫入 prices.ddb / 覆寫 signals CSV" >&2
+  exit "$LOCK_RC"
+fi
+# 任何提早結束（逾時、訊號、錯誤）都要釋放鎖
+trap 'db_lock_release' EXIT
+
+# 步驟 4：以純淨進程運行（-B 禁止寫入新 pyc），自動附加 --save
 echo "🚀 啟動 signal_scanner.py $* --save"
 echo "---"
 set +e
-# 等待 prices.ddb 解鎖（daily_downloader.py 可能同時在寫入；DuckDB 為獨佔鎖）
-LOCK_WAIT="${LOCK_WAIT:-300}"
-waited=0
-while [ "$waited" -lt "$LOCK_WAIT" ]; do
-  if "$PY_BIN" -c "import duckdb; duckdb.connect('data/prices.ddb', read_only=True).close()" >/dev/null 2>&1; then
-    break
-  fi
-  echo "⏳ prices.ddb 被其他程序鎖定，等待 15s（已等 ${waited}s / 上限 ${LOCK_WAIT}s）"
-  sleep 15
-  waited=$((waited + 15))
-done
 run_limited "$SCAN_TIMEOUT" "$PY_BIN" -B "$SCAN_PY_PATH" "$@" --save
 SCAN_EXIT=$?
 set -e
@@ -76,7 +96,7 @@ fi
 echo "---"
 echo "🔁 [$(date '+%Y-%m-%d %H:%M:%S %Z')] 掃描完成 (exit=$SCAN_EXIT)"
 
-# 步驟 3b：掃描自檢 — exit=0 不代表有信號（歷史案例：解譯器路徑錯誤導致完全無輸出）
+# 步驟 4b：掃描自檢 — exit=0 不代表有信號（歷史案例：解譯器路徑錯誤導致完全無輸出）
 LATEST_CSV=$(ls -t "$SCRIPT_DIR"/data/signals/daily_signals_*.csv 2>/dev/null | head -1 || true)
 if [ -n "${LATEST_CSV:-}" ]; then
   ROWS=$(( $(wc -l < "$LATEST_CSV") - 1 ))
@@ -88,19 +108,41 @@ else
   echo "❌ 警告：找不到任何 daily_signals CSV" >&2
 fi
 
-# 步驟 4：提交信號 CSV 到 GitHub（版本歷史記錄）
+# 掃描與 CSV 寫入已完成 → 立刻釋鎖，讓 daily_downloader 可以進場（git 操作不需持 DB 鎖）
+db_lock_release
+trap - EXIT
+
+# 步驟 5：提交信號 CSV 到 GitHub（版本歷史記錄）
 PUSH_FAILED=0
 if [ -d "$SCRIPT_DIR/data/signals" ]; then
     echo "📤 提交信號數據到 GitHub..."
     cd "$SCRIPT_DIR"
+
+    # 5a：必須在 main 分支（detached HEAD 曾導致 commit 落在無名分支 → push non-fast-forward 失敗）
+    BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+    if [ "$BRANCH" != "main" ]; then
+        echo "❌ 目前 HEAD 不在 main（HEAD=${BRANCH}）— 拒絕 commit/push。" >&2
+        echo "   可能原因：runner 在 detached HEAD 上執行。請人工執行 'git switch main' 修復後重跑。" >&2
+        exit 5
+    fi
+
     git add data/signals/latest_signals_*.csv data/signals/daily_signals_*.csv data/signals/sector_counts_*.json data/signals/.gitkeep 2>/dev/null || true
 
     # 只在有變更時才 commit + push
     if ! git diff --cached --quiet; then
         git commit -m "🤖 auto: update daily signal results [$(date '+%Y-%m-%d %H:%M')]"
         echo "🚂 推送至 GitHub（版本歷史）..."
+
+        # 5b：push 前 fetch + rebase，消除 non-fast-forward（絕不 force）
+        if ! GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git fetch origin main 2>&1; then
+            echo "❌ git fetch 失敗 — 請檢查 GitHub 憑證 / 網絡（remote: $(git remote get-url origin 2>/dev/null)）" >&2
+            PUSH_FAILED=1
+        elif ! GIT_TERMINAL_PROMPT=0 git rebase origin/main 2>&1; then
+            git rebase --abort 2>/dev/null || true
+            echo "❌ rebase origin/main 失敗（可能有衝突）— 已 abort，未 push，未強制覆蓋任何 commit" >&2
+            PUSH_FAILED=1
         # GIT_TERMINAL_PROMPT=0：cron 無 tty，避免卡在憑證/密語輸入
-        if ! GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git push origin main 2>&1; then
+        elif ! GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git push origin main 2>&1; then
             echo "❌ git push 失敗 — 詳細錯誤見上方輸出。請檢查 GitHub 憑證（remote URL / credential store）" >&2
             PUSH_FAILED=1
         else
@@ -109,14 +151,28 @@ if [ -d "$SCRIPT_DIR/data/signals" ]; then
     else
         echo "⏭️  信號數據無變更，跳過 git push"
     fi
+
+    # 5c：驗證同步狀態（落後/超前都應該是 0 0）
+    SYNC="$(git rev-list --left-right --count origin/main...HEAD 2>/dev/null || echo 'unknown')"
+    echo "🔎 origin/main...HEAD = $SYNC"
 else
     echo "⚠️ data/signals/ 目錄不存在，跳過 git push"
 fi
 
-# 步驟 5：直接上傳到 Railway 觸發部署（git push 的 webhook 已失效）
+# 步驟 6：直接上傳到 Railway 觸發部署（git push 的 webhook 已失效）
 echo "🚀 上傳至 Railway 觸發部署..."
 if [ -n "${RAILWAY_CLI:-}" ] && [ -x "$RAILWAY_CLI" ]; then
-  run_limited "$DEPLOY_TIMEOUT" "$RAILWAY_CLI" up 2>&1 || echo "⚠️ railway up 失敗或逾時（>${DEPLOY_TIMEOUT}s），請檢查 Railway CLI 是否已登入"
+  # 6a：先驗證登入狀態（20s 上限）— 未登入時 railway up 會卡在互動提示，浪費 300s
+  set +e
+  run_limited 20 "$RAILWAY_CLI" whoami >/dev/null 2>&1
+  RAILWAY_AUTH=$?
+  set -e
+  if [ "$RAILWAY_AUTH" != "0" ]; then
+    echo "⚠️ Railway CLI 未登入（whoami exit=$RAILWAY_AUTH）— 跳過部署。"
+    echo "   需要設定環境變數 RAILWAY_TOKEN（project token）或 RAILWAY_API_TOKEN（account token），或執行 railway login。"
+  else
+    run_limited "$DEPLOY_TIMEOUT" "$RAILWAY_CLI" up 2>&1 || echo "⚠️ railway up 失敗或逾時（>${DEPLOY_TIMEOUT}s）"
+  fi
 else
   echo "⚠️ 找不到 railway CLI（RAILWAY_CLI 未設定或不可執行），跳過部署"
 fi

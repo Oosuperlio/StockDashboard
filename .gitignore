@@ -4,3 +4,7 @@ __pycache__/
 *.ddb
 !data/prices.ddb
 .DS_Store
+
+# 全域 DB 寫入鎖（執行期狀態，不進版控）
+.db_write.lock.d/
+*.db_write.lock.d.stale.*

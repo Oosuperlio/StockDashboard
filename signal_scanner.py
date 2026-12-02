@@ -1126,31 +1126,65 @@ def _save_signals_for_dashboard(signals, args):
     df_us = df[~df['symbol'].str.endswith('.HK')].copy() if not df.empty else pd.DataFrame(columns=SIGNAL_COLUMNS)
     df_hk = df[df['symbol'].str.endswith('.HK')].copy() if not df.empty else pd.DataFrame(columns=SIGNAL_COLUMNS)
 
+    # 部分掃描（--ticker/--tickers）只涵蓋少數股票：不可用本次結果覆寫當日完整 CSV
+    partial_scan = bool(getattr(args, "ticker", None) or getattr(args, "tickers", None))
+
+    def _merge_by_symbol(path, new_df, keep_date=None):
+        """以 symbol 為鍵 upsert：保留既有列（本次未掃到的 symbol），附加本次結果。
+        用於部分掃描與合併檔，避免把當日完整 CSV 壓成 header-only（2026-12-02 事故）。"""
+        if not path.exists():
+            new_df.to_csv(path, index=False)
+            return len(new_df)
+        try:
+            old_df = pd.read_csv(path, dtype=str).fillna("")
+        except Exception:
+            new_df.to_csv(path, index=False)
+            return len(new_df)
+        if keep_date:
+            old_df = old_df[old_df["date"].astype(str).str.startswith(str(keep_date))]
+        if old_df.empty:
+            new_df.to_csv(path, index=False)
+            return len(new_df)
+        if new_df.empty:
+            return len(old_df)  # 無新結果 → 絕不覆寫既有檔案
+        new = new_df.astype(str).fillna("")
+        keep = old_df[~old_df["symbol"].isin(set(new["symbol"]))]
+        merged = pd.concat([keep, new], ignore_index=True).fillna("")
+        merged.to_csv(path, index=False)
+        return len(merged)
+
     def _save_market(df_part: pd.DataFrame, market_label: str, scanned: bool):
         """Save dated file + latest (overwrite) file.
         Only overwrites latest file if this market was actually scanned.
+        Dated file: 全市場掃描 = 覆寫（正確反映今日信號）；部分掃描 / 空結果 = 合併，只增不減。
         If not scanned, only saves the dated file (for historical record).
         If file doesn't exist yet and not scanned, create a stub."""
         dated_path = base_dir / f"daily_signals_{market_label}_{today}.csv"
         latest_path = base_dir / f"latest_signals_{market_label}.csv"
-        df_part.to_csv(dated_path, index=False)
+
+        if partial_scan or df_part.empty:
+            count = _merge_by_symbol(dated_path, df_part)
+            if df_part.empty and dated_path.exists():
+                print(f"  ⏭️ {market_label}: 本次無信號，保留既有 {dated_path.name}（{count} 行，未覆寫）")
+        else:
+            df_part.to_csv(dated_path, index=False)
+            count = len(df_part)
 
         if scanned:
             df_part.to_csv(latest_path, index=False)  # Only overwrite latest when scanned
         elif not latest_path.exists() and df_part.empty:
             df_part.to_csv(latest_path, index=False)  # Create initial stub if missing
 
-        count = len(df_part)
         if count > 0:
             print(f"  ✅ {market_label}: {count} 個信號 -> {dated_path.name}")
 
-    # Also save combined
+    # Also save combined（合併檔按 symbol upsert，保留另一市場／其他掃描的既有列）
     if not df.empty:
         combined_dated = base_dir / f"daily_signals_all_{today}.csv"
         combined_latest = base_dir / "latest_signals_all.csv"
-        df.to_csv(combined_dated, index=False)
-        df.to_csv(combined_latest, index=False)
-        print(f"  ✅ 合計: {len(df)} 個信號 -> {combined_dated.name}")
+        merged_n = _merge_by_symbol(combined_dated, df)
+        _merge_by_symbol(combined_latest, df, keep_date=today)
+        print(f"  ✅ 合計: {len(df)} 個信號（本次）-> {combined_dated.name}（合併後 {merged_n} 行）")
 
     _save_market(df_us, "us", scanned_us)
     _save_market(df_hk, "hk", scanned_hk)
