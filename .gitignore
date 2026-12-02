@@ -8,3 +8,7 @@ __pycache__/
 # 全域 DB 寫入鎖（執行期狀態，不進版控）
 .db_write.lock.d/
 *.db_write.lock.d.stale.*
+logs/daily_downloader.err.log
+*.bak-*
+logs/scan_*.log
+data/morning_report_data.json

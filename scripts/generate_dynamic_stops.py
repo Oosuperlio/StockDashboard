@@ -20,8 +20,31 @@ import yfinance as yf
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_PATH = os.path.join(BASE_DIR, "data", "dynamic_stops", "stop_config.json")
 
-# All current portfolio holdings (from Railway portfolio.json)
-TICKERS = ["ACN", "CBRE", "CME", "CRWD", "MPWR", "SSNC", "VTRS", "SNX", "WCC"]
+# ── Open positions derived from portfolio.json (single source of truth) ─────
+PORTFOLIO_PATH = os.path.join(BASE_DIR, "data", "portfolio", "portfolio.json")
+
+
+def load_open_tickers() -> list:
+    """Return tickers with net shares > 0 from portfolio.json."""
+    try:
+        with open(PORTFOLIO_PATH, "r", encoding="utf-8") as f:
+            payload = json.load(f)
+    except Exception as e:
+        print(f"  ✗ Could not read portfolio.json ({e}); using empty list", file=sys.stderr)
+        return []
+
+    open_tickers = []
+    for pos in payload:
+        net = sum(
+            t.get("shares", 0) if t.get("type") == "buy" else -t.get("shares", 0)
+            for t in pos.get("trades", [])
+        )
+        if net > 0.0001:
+            open_tickers.append(pos["ticker"])
+    return open_tickers
+
+
+TICKERS = load_open_tickers()
 
 # ── Helpers ────────────────────────────────────────────────────────────────
 

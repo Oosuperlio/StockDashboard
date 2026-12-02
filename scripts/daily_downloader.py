@@ -126,6 +126,13 @@ PRICES_DB = os.path.join(PROJECT_ROOT, "data", "prices.ddb")
 BATCH_SIZE = 100  # yfinance batch download size
 BATCH_DELAY = 1   # seconds between batches
 
+# Download window start, resolved in main() from the DB's oldest latest-date so a
+# multi-day outage self-heals instead of leaving a permanent hole (a fixed 10-day
+# lookback can never close a gap longer than 10 days). Clamped to MAX_LOOKBACK_DAYS.
+DOWNLOAD_START = None
+MAX_LOOKBACK_DAYS = 30
+
+
 
 # ─── Database helpers ─────────────────────────────────────────────────
 
@@ -235,7 +242,10 @@ def download_batch(tickers: list) -> dict:
     If the batch fails (e.g. due to NaN tickers), retries in smaller sub-batches.
     """
     today = datetime.now().date()
-    start = today - timedelta(days=10)  # Fetch last ~7 trading days
+    if DOWNLOAD_START is not None:
+        start = DOWNLOAD_START
+    else:
+        start = today - timedelta(days=10)  # fallback: last ~7 trading days
     end = today + timedelta(days=1)     # yfinance end is exclusive
 
     try:
@@ -351,9 +361,38 @@ def write_to_both_dbs(mkt_con, prices_con, ticker: str, df: pd.DataFrame):
 
 # ─── Main ─────────────────────────────────────────────────────────────
 
+def _exit_code(updated, skipped, failed):
+    """誠實的 exit code（2026-12-02 修正）。
+
+    舊版 `return 0 if not failed else 1` 的問題：
+      1. 1 隻 flaky ticker 失敗就 exit 1 → cron 當「腳本失敗」發錯誤通知，
+         即使 1000+ 隻已成功更新（假警報）。
+      2. 「全部 skipped（無新數據）」其實正常，但 exit code 分不出來。
+
+    0 = 正常（無失敗；全 skipped 亦正常，例如非交易日）
+    1 = 部分失敗（有失敗但仍有成功更新）→ 有警告的成功
+    2 = 全滅（有失敗且 0 檔更新）→ 真正失敗
+    """
+    if not failed:
+        return 0
+    return 1 if updated else 2
+
+
+def _status_label(rc):
+    return {0: "ok", 1: "partial_fail", 2: "total_fail"}.get(rc, "unknown")
+
+
 def main():
     # Build full ticker list
     all_tickers = load_all_tickers()
+    # DL_LIMIT=N：只處理前 N 隻（測試 exit-code / 鎖 / 報告格式用，預設 0 = 全部）
+    try:
+        _limit = int(os.environ.get("DL_LIMIT", "0") or 0)
+    except ValueError:
+        _limit = 0
+    if _limit > 0:
+        all_tickers = all_tickers[:_limit]
+        log.info("DL_LIMIT=%d — 只處理前 %d 隻（測試模式）", _limit, _limit)
     log.info("Total unique tickers to check: %d", len(all_tickers))
 
     mkt_con = get_market_db()
@@ -375,6 +414,17 @@ def main():
     # Get latest dates from both DBs to skip up-to-date tickers
     mkt_dates = get_latest_market_dates(mkt_con)
     today = datetime.now().date()
+
+    # Resolve the download window from DB coverage so an outage longer than the
+    # fixed 10-day lookback still gets healed (bounded by MAX_LOOKBACK_DAYS).
+    global DOWNLOAD_START
+    known = [d for d in mkt_dates.values() if d]
+    earliest = min(known) if known else today
+    DOWNLOAD_START = max(
+        min(earliest - timedelta(days=3), today - timedelta(days=10)),
+        today - timedelta(days=MAX_LOOKBACK_DAYS),
+    )
+    log.info("Download window starts %s (oldest latest date in DB: %s)", DOWNLOAD_START, earliest)
 
     # Also get latest close to detect $0 data that needs re-download
     mkt_closes = {}
@@ -398,7 +448,7 @@ def main():
 
     if not stale:
         log.info("All tickers are up to date!")
-        print(f"📡 每日數據更新 | {today}\n- 更新: 0 檔\n- 所有 {len(all_tickers)} 檔已是最新\n- 最新數據日期: {today}")
+        print(f"📡 每日數據更新 | {today}\n- 更新: 0 檔\n- 所有 {len(all_tickers)} 檔已是最新\n- 最新數據日期: {today}\n\nSTATUS=ok EXIT_CODE=0")
         mkt_con.close()
         prices_con.close()
         return 0
@@ -475,6 +525,9 @@ def main():
             lines.append(f"  • {t}: {err}")
         if len(failed) > 10:
             lines.append(f"  … 還有 {len(failed) - 10} 檔")
+    rc = _exit_code(updated, skipped, failed)
+    lines.append("")
+    lines.append(f"STATUS={_status_label(rc)} EXIT_CODE={rc}")
     report = "\n".join(lines)
     print(report)
 
@@ -483,7 +536,7 @@ def main():
     with open(report_path, "w") as f:
         f.write(report)
 
-    return 0 if not failed else 1
+    return rc
 
 
 if __name__ == "__main__":

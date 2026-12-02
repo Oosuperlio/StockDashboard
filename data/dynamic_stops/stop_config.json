@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-07-10",
+    "generated_at": "2026-12-02",
     "description": "Consolidated stop-loss and take-profit configuration per ticker",
     "sources": [
       "yfinance live data (ATR+EMA+integer support analysis)"
@@ -8,495 +8,21 @@
     "update_frequency": "weekly (re-run on portfolio changes)"
   },
   "tickers": {
-    "ACN": {
-      "name": "Accenture plc",
-      "current_price": 139.06,
-      "trend": "downtrend",
-      "trend_detail": "Below all EMAs (EMA20=$141, EMA50=$158, EMA200=$204)",
-      "stop_loss": {
-        "method": "ATR 1.0x Hard Stop",
-        "price": 135.0,
-        "pct_from_price": -2.9,
-        "type": "hard",
-        "logic": "ATR(14)=$7.94 \u2192 $139.06-($7.94\u00d71.0)=$131.12, rounded to $135.0"
-      },
-      "trailing_stop": {
-        "method": "EMA(20) after reclaiming support",
-        "current_level": null,
-        "trigger_price": 146.0,
-        "note": "Not active in downtrend. Activates when price recovers above $146."
-      },
-      "take_profit": {
-        "tiers": [
-          {
-            "level": "TP1",
-            "price": 147.0,
-            "pct_from_price": 5.7,
-            "allocation": "30%",
-            "source": "integer R1"
-          },
-          {
-            "level": "TP2",
-            "price": 153.0,
-            "pct_from_price": 10.0,
-            "allocation": "30%",
-            "source": "integer R2"
-          },
-          {
-            "level": "TP3",
-            "price": null,
-            "pct_from_price": null,
-            "allocation": "40%",
-            "source": "EMA trailing after recovery"
-          }
-        ]
-      },
-      "atr": {
-        "value": 7.94,
-        "pct": 5.7,
-        "period": 14
-      },
-      "recommended_atr_multiplier": 1.0,
-      "best_ema_scheme": "C_EMA200",
-      "key_supports": [
-        {
-          "price": 135.0,
-          "source": "integer"
-        },
-        {
-          "price": 130.0,
-          "source": "integer"
-        },
-        {
-          "price": 125.0,
-          "source": "integer"
-        }
-      ],
-      "key_resistances": [
-        {
-          "price": 145.0,
-          "source": "integer"
-        },
-        {
-          "price": 150.0,
-          "source": "integer"
-        },
-        {
-          "price": 155.0,
-          "source": "integer"
-        }
-      ]
-    },
-    "CBRE": {
-      "name": "CBRE Group Inc",
-      "current_price": 141.06,
-      "trend": "pullback_in_uptrend",
-      "trend_detail": "Below EMA20($137) & EMA50($137), still above EMA200($144)",
-      "stop_loss": {
-        "method": "ATR 1.0x Hard Stop",
-        "price": 135.0,
-        "pct_from_price": -4.3,
-        "type": "hard",
-        "logic": "ATR(14)=$3.62 \u2192 $141.06-($3.62\u00d71.0)=$137.44, rounded to $135.0"
-      },
-      "trailing_stop": {
-        "method": "EMA(20) after reclaiming $137",
-        "current_level": null,
-        "trigger_price": 136.92,
-        "note": "Activates when price reclaims EMA20 at $137. Until then, hold with hard stop."
-      },
-      "take_profit": {
-        "tiers": [
-          {
-            "level": "TP1",
-            "price": 137.0,
-            "pct_from_price": -2.9,
-            "source": "EMA20 recovery target",
-            "allocation": "30%"
-          },
-          {
-            "level": "TP2",
-            "price": 144.0,
-            "pct_from_price": 2.1,
-            "source": "integer resistance",
-            "allocation": "30%"
-          },
-          {
-            "level": "TP3",
-            "price": null,
-            "pct_from_price": null,
-            "allocation": "40%",
-            "source": "trend trailing after reclaim"
-          }
-        ]
-      },
-      "atr": {
-        "value": 3.62,
-        "pct": 2.6,
-        "period": 14
-      },
-      "recommended_atr_multiplier": 1.0,
-      "best_ema_scheme": "A_EMA20",
-      "key_supports": [
-        {
-          "price": 135.0,
-          "source": "integer"
-        },
-        {
-          "price": 130.0,
-          "source": "integer"
-        },
-        {
-          "price": 125.0,
-          "source": "integer"
-        }
-      ],
-      "key_resistances": [
-        {
-          "price": 145.0,
-          "source": "integer"
-        },
-        {
-          "price": 150.0,
-          "source": "integer"
-        },
-        {
-          "price": 155.0,
-          "source": "integer"
-        }
-      ]
-    },
     "CME": {
       "name": "CME Group Inc.",
-      "current_price": 239.71,
-      "trend": "downtrend",
-      "trend_detail": "Below all EMAs (EMA20=$242, EMA50=$258, EMA200=$272)",
-      "stop_loss": {
-        "method": "ATR 1.0x Hard Stop",
-        "price": 235.0,
-        "pct_from_price": -2.0,
-        "type": "hard",
-        "logic": "ATR(14)=$7.89 \u2192 $239.71-($7.89\u00d71.0)=$231.83, rounded to $235.0"
-      },
-      "trailing_stop": {
-        "method": "EMA(20) after reclaiming support",
-        "current_level": null,
-        "trigger_price": 252.0,
-        "note": "Not active in downtrend. Activates when price recovers above $252."
-      },
-      "take_profit": {
-        "tiers": [
-          {
-            "level": "TP1",
-            "price": 254.0,
-            "pct_from_price": 6.0,
-            "allocation": "30%",
-            "source": "integer R1"
-          },
-          {
-            "level": "TP2",
-            "price": 264.0,
-            "pct_from_price": 10.1,
-            "allocation": "30%",
-            "source": "integer R2"
-          },
-          {
-            "level": "TP3",
-            "price": null,
-            "pct_from_price": null,
-            "allocation": "40%",
-            "source": "EMA trailing after recovery"
-          }
-        ]
-      },
-      "atr": {
-        "value": 7.89,
-        "pct": 3.3,
-        "period": 14
-      },
-      "recommended_atr_multiplier": 1.0,
-      "best_ema_scheme": "C_EMA200",
-      "key_supports": [
-        {
-          "price": 235.0,
-          "source": "integer"
-        },
-        {
-          "price": 230.0,
-          "source": "integer"
-        },
-        {
-          "price": 225.0,
-          "source": "integer"
-        }
-      ],
-      "key_resistances": [
-        {
-          "price": 245.0,
-          "source": "integer"
-        },
-        {
-          "price": 250.0,
-          "source": "integer"
-        },
-        {
-          "price": 255.0,
-          "source": "integer"
-        }
-      ]
-    },
-    "CRWD": {
-      "name": "CrowdStrike Holdings, Inc.",
-      "current_price": 198.4,
-      "trend": "strong_uptrend",
-      "trend_detail": "Far above all EMAs (EMA20=$182, EMA50=$164, EMA200=$133)",
-      "stop_loss": {
-        "method": "ATR 2.0x Hard Stop",
-        "price": 179.5,
-        "pct_from_price": -9.5,
-        "type": "hard",
-        "logic": "ATR(14)=$9.47 \u2192 $198.40-($9.47\u00d72.0)=$179.45, rounded to $179.5"
-      },
-      "trailing_stop": {
-        "method": "EMA(50) trailing",
-        "current_level": 163.92,
-        "trigger_price": null,
-        "note": "Use EMA(50) trailing as primary exit signal. Hard stop as backup below EMA20."
-      },
-      "take_profit": {
-        "tiers": [
-          {
-            "level": "TP1",
-            "price": 214.0,
-            "pct_from_price": 7.9,
-            "allocation": "30%",
-            "source": "trend extension"
-          },
-          {
-            "level": "TP2",
-            "price": 228.0,
-            "pct_from_price": 14.9,
-            "allocation": "30%",
-            "source": "previous high + integer"
-          },
-          {
-            "level": "TP3",
-            "price": null,
-            "pct_from_price": null,
-            "allocation": "40%",
-            "source": "EMA(50) trailing - let winners run"
-          }
-        ]
-      },
-      "atr": {
-        "value": 9.47,
-        "pct": 4.8,
-        "period": 14
-      },
-      "recommended_atr_multiplier": 2.0,
-      "best_ema_scheme": "B_EMA50",
-      "key_supports": [
-        {
-          "price": 195.0,
-          "source": "integer"
-        },
-        {
-          "price": 190.0,
-          "source": "integer"
-        },
-        {
-          "price": 185.0,
-          "source": "integer"
-        }
-      ],
-      "key_resistances": [
-        {
-          "price": 205.0,
-          "source": "integer"
-        },
-        {
-          "price": 210.0,
-          "source": "integer"
-        },
-        {
-          "price": 215.0,
-          "source": "integer"
-        }
-      ]
-    },
-    "MPWR": {
-      "name": "Monolithic Power Systems, Inc.",
-      "current_price": 1374.13,
-      "trend": "downtrend",
-      "trend_detail": "Below all EMAs (EMA20=$1406, EMA50=$1440, EMA200=$1221)",
-      "stop_loss": {
-        "method": "ATR 1.0x Hard Stop",
-        "price": 1276.5,
-        "pct_from_price": -7.1,
-        "type": "hard",
-        "logic": "ATR(14)=$97.59 \u2192 $1374.13-($97.59\u00d71.0)=$1276.54, rounded to $1276.5"
-      },
-      "trailing_stop": {
-        "method": "EMA(20) after reclaiming support",
-        "current_level": null,
-        "trigger_price": 1443.0,
-        "note": "Not active in downtrend. Activates when price recovers above $1443."
-      },
-      "take_profit": {
-        "tiers": [
-          {
-            "level": "TP1",
-            "price": 1457.0,
-            "pct_from_price": 6.0,
-            "allocation": "30%",
-            "source": "integer R1"
-          },
-          {
-            "level": "TP2",
-            "price": 1512.0,
-            "pct_from_price": 10.0,
-            "allocation": "30%",
-            "source": "integer R2"
-          },
-          {
-            "level": "TP3",
-            "price": null,
-            "pct_from_price": null,
-            "allocation": "40%",
-            "source": "EMA trailing after recovery"
-          }
-        ]
-      },
-      "atr": {
-        "value": 97.59,
-        "pct": 7.1,
-        "period": 14
-      },
-      "recommended_atr_multiplier": 1.0,
-      "best_ema_scheme": "C_EMA200",
-      "key_supports": [
-        {
-          "price": 1370.0,
-          "source": "integer"
-        },
-        {
-          "price": 1365.0,
-          "source": "integer"
-        },
-        {
-          "price": 1360.0,
-          "source": "integer"
-        }
-      ],
-      "key_resistances": [
-        {
-          "price": 1380.0,
-          "source": "integer"
-        },
-        {
-          "price": 1385.0,
-          "source": "integer"
-        },
-        {
-          "price": 1390.0,
-          "source": "integer"
-        }
-      ]
-    },
-    "SSNC": {
-      "name": "SS&C Technologies Holdings, Inc",
-      "current_price": 66.73,
-      "trend": "weak",
-      "trend_detail": "At EMA20($66), below EMA50($67) and EMA200($74)",
-      "stop_loss": {
-        "method": "ATR 1.0x Hard Stop",
-        "price": 65.0,
-        "pct_from_price": -2.6,
-        "type": "hard",
-        "logic": "ATR(14)=$1.88 \u2192 $66.73-($1.88\u00d71.0)=$64.85, rounded to $65.0"
-      },
-      "trailing_stop": {
-        "method": "EMA(20) after reclaiming support",
-        "current_level": null,
-        "trigger_price": 70.0,
-        "note": "Not active in weak. Activates when price recovers above $70."
-      },
-      "take_profit": {
-        "tiers": [
-          {
-            "level": "TP1",
-            "price": 71.0,
-            "pct_from_price": 6.4,
-            "allocation": "30%",
-            "source": "integer R1"
-          },
-          {
-            "level": "TP2",
-            "price": 73.0,
-            "pct_from_price": 9.4,
-            "allocation": "30%",
-            "source": "integer R2"
-          },
-          {
-            "level": "TP3",
-            "price": null,
-            "pct_from_price": null,
-            "allocation": "40%",
-            "source": "EMA trailing after recovery"
-          }
-        ]
-      },
-      "atr": {
-        "value": 1.88,
-        "pct": 2.8,
-        "period": 14
-      },
-      "recommended_atr_multiplier": 1.0,
-      "best_ema_scheme": "C_EMA200",
-      "key_supports": [
-        {
-          "price": 60.0,
-          "source": "integer"
-        },
-        {
-          "price": 55.0,
-          "source": "integer"
-        },
-        {
-          "price": 50.0,
-          "source": "integer"
-        }
-      ],
-      "key_resistances": [
-        {
-          "price": 70.0,
-          "source": "integer"
-        },
-        {
-          "price": 75.0,
-          "source": "integer"
-        },
-        {
-          "price": 80.0,
-          "source": "integer"
-        }
-      ]
-    },
-    "VTRS": {
-      "name": "Viatris Inc.",
-      "current_price": 16.34,
+      "current_price": 318.83,
       "trend": "uptrend",
-      "trend_detail": "Above EMA20($16) & EMA50($16), near EMA200($14)",
+      "trend_detail": "Above EMA20($309) & EMA50($298), near EMA200($281)",
       "stop_loss": {
         "method": "ATR 2.0x Hard Stop",
-        "price": 15.5,
-        "pct_from_price": -5.1,
+        "price": 315.0,
+        "pct_from_price": -1.2,
         "type": "hard",
-        "logic": "ATR(14)=$0.52 \u2192 $16.34-($0.52\u00d72.0)=$15.31, rounded to $15.5"
+        "logic": "ATR(14)=$6.11 \u2192 $318.83-($6.11\u00d72.0)=$306.62, rounded to $315.0"
       },
       "trailing_stop": {
         "method": "EMA(200) trailing",
-        "current_level": 13.67,
+        "current_level": 280.52,
         "trigger_price": null,
         "note": "Use EMA(200) trailing as primary exit signal. Hard stop as backup below EMA20."
       },
@@ -504,15 +30,15 @@
         "tiers": [
           {
             "level": "TP1",
-            "price": 18.0,
-            "pct_from_price": 10.2,
+            "price": 344.0,
+            "pct_from_price": 7.9,
             "allocation": "30%",
             "source": "trend extension"
           },
           {
             "level": "TP2",
-            "price": 19.0,
-            "pct_from_price": 16.3,
+            "price": 367.0,
+            "pct_from_price": 15.1,
             "allocation": "30%",
             "source": "previous high + integer"
           },
@@ -526,72 +52,230 @@
         ]
       },
       "atr": {
-        "value": 0.52,
-        "pct": 3.2,
+        "value": 6.11,
+        "pct": 1.9,
         "period": 14
       },
       "recommended_atr_multiplier": 2.0,
       "best_ema_scheme": "C_EMA200",
       "key_supports": [
         {
-          "price": 10.0,
+          "price": 315.0,
           "source": "integer"
         },
         {
-          "price": 5.0,
+          "price": 310.0,
           "source": "integer"
         },
         {
-          "price": 0.0,
+          "price": 305.0,
           "source": "integer"
         }
       ],
       "key_resistances": [
         {
-          "price": 20.0,
+          "price": 325.0,
           "source": "integer"
         },
         {
-          "price": 25.0,
+          "price": 330.0,
           "source": "integer"
         },
         {
-          "price": 30.0,
+          "price": 335.0,
+          "source": "integer"
+        }
+      ]
+    },
+    "CRWD": {
+      "name": "CrowdStrike Holdings, Inc.",
+      "current_price": 232.97,
+      "trend": "uptrend",
+      "trend_detail": "Above EMA20($229) & EMA50($233), near EMA200($195)",
+      "stop_loss": {
+        "method": "ATR 2.0x Hard Stop",
+        "price": 203.0,
+        "pct_from_price": -12.9,
+        "type": "hard",
+        "logic": "ATR(14)=$15.08 \u2192 $232.97-($15.08\u00d72.0)=$202.82, rounded to $203.0"
+      },
+      "trailing_stop": {
+        "method": "EMA(200) trailing",
+        "current_level": 195.26,
+        "trigger_price": null,
+        "note": "Use EMA(200) trailing as primary exit signal. Hard stop as backup below EMA20."
+      },
+      "take_profit": {
+        "tiers": [
+          {
+            "level": "TP1",
+            "price": 252.0,
+            "pct_from_price": 8.2,
+            "allocation": "30%",
+            "source": "trend extension"
+          },
+          {
+            "level": "TP2",
+            "price": 268.0,
+            "pct_from_price": 15.0,
+            "allocation": "30%",
+            "source": "previous high + integer"
+          },
+          {
+            "level": "TP3",
+            "price": null,
+            "pct_from_price": null,
+            "allocation": "40%",
+            "source": "EMA(200) trailing - let winners run"
+          }
+        ]
+      },
+      "atr": {
+        "value": 15.08,
+        "pct": 6.5,
+        "period": 14
+      },
+      "recommended_atr_multiplier": 2.0,
+      "best_ema_scheme": "C_EMA200",
+      "key_supports": [
+        {
+          "price": 230.0,
+          "source": "integer"
+        },
+        {
+          "price": 225.0,
+          "source": "integer"
+        },
+        {
+          "price": 220.0,
+          "source": "integer"
+        }
+      ],
+      "key_resistances": [
+        {
+          "price": 240.0,
+          "source": "integer"
+        },
+        {
+          "price": 245.0,
+          "source": "integer"
+        },
+        {
+          "price": 250.0,
+          "source": "integer"
+        }
+      ]
+    },
+    "MPWR": {
+      "name": "Monolithic Power Systems, Inc.",
+      "current_price": 1425.77,
+      "trend": "uptrend",
+      "trend_detail": "Above EMA20($1294) & EMA50($1293), near EMA200($1278)",
+      "stop_loss": {
+        "method": "ATR 2.0x Hard Stop",
+        "price": 1203.5,
+        "pct_from_price": -15.6,
+        "type": "hard",
+        "logic": "ATR(14)=$111.12 \u2192 $1425.77-($111.12\u00d72.0)=$1203.53, rounded to $1203.5"
+      },
+      "trailing_stop": {
+        "method": "EMA(200) trailing",
+        "current_level": 1277.65,
+        "trigger_price": null,
+        "note": "Use EMA(200) trailing as primary exit signal. Hard stop as backup below EMA20."
+      },
+      "take_profit": {
+        "tiers": [
+          {
+            "level": "TP1",
+            "price": 1540.0,
+            "pct_from_price": 8.0,
+            "allocation": "30%",
+            "source": "trend extension"
+          },
+          {
+            "level": "TP2",
+            "price": 1640.0,
+            "pct_from_price": 15.0,
+            "allocation": "30%",
+            "source": "previous high + integer"
+          },
+          {
+            "level": "TP3",
+            "price": null,
+            "pct_from_price": null,
+            "allocation": "40%",
+            "source": "EMA(200) trailing - let winners run"
+          }
+        ]
+      },
+      "atr": {
+        "value": 111.12,
+        "pct": 7.8,
+        "period": 14
+      },
+      "recommended_atr_multiplier": 2.0,
+      "best_ema_scheme": "C_EMA200",
+      "key_supports": [
+        {
+          "price": 1420.0,
+          "source": "integer"
+        },
+        {
+          "price": 1415.0,
+          "source": "integer"
+        },
+        {
+          "price": 1410.0,
+          "source": "integer"
+        }
+      ],
+      "key_resistances": [
+        {
+          "price": 1430.0,
+          "source": "integer"
+        },
+        {
+          "price": 1435.0,
+          "source": "integer"
+        },
+        {
+          "price": 1440.0,
           "source": "integer"
         }
       ]
     },
     "SNX": {
       "name": "TD SYNNEX Corporation",
-      "current_price": 250.16,
-      "trend": "downtrend",
-      "trend_detail": "Below all EMAs (EMA20=$260, EMA50=$249, EMA200=$198)",
+      "current_price": 236.75,
+      "trend": "weak",
+      "trend_detail": "At EMA20($232), below EMA50($241) and EMA200($231)",
       "stop_loss": {
         "method": "ATR 1.0x Hard Stop",
-        "price": 245.0,
-        "pct_from_price": -2.1,
+        "price": 230.0,
+        "pct_from_price": -2.9,
         "type": "hard",
-        "logic": "ATR(14)=$12.17 \u2192 $250.16-($12.17\u00d71.0)=$237.99, rounded to $245.0"
+        "logic": "ATR(14)=$11.37 \u2192 $236.75-($11.37\u00d71.0)=$225.38, rounded to $230.0"
       },
       "trailing_stop": {
         "method": "EMA(20) after reclaiming support",
         "current_level": null,
-        "trigger_price": 263.0,
-        "note": "Not active in downtrend. Activates when price recovers above $263."
+        "trigger_price": 249.0,
+        "note": "Not active in weak. Activates when price recovers above $249."
       },
       "take_profit": {
         "tiers": [
           {
             "level": "TP1",
-            "price": 265.0,
-            "pct_from_price": 5.9,
+            "price": 251.0,
+            "pct_from_price": 6.0,
             "allocation": "30%",
             "source": "integer R1"
           },
           {
             "level": "TP2",
-            "price": 275.0,
-            "pct_from_price": 9.9,
+            "price": 260.0,
+            "pct_from_price": 9.8,
             "allocation": "30%",
             "source": "integer R2"
           },
@@ -605,90 +289,90 @@
         ]
       },
       "atr": {
-        "value": 12.17,
-        "pct": 4.9,
+        "value": 11.37,
+        "pct": 4.8,
         "period": 14
       },
       "recommended_atr_multiplier": 1.0,
       "best_ema_scheme": "C_EMA200",
       "key_supports": [
         {
-          "price": 245.0,
+          "price": 230.0,
           "source": "integer"
         },
         {
-          "price": 240.0,
+          "price": 225.0,
           "source": "integer"
         },
         {
-          "price": 235.0,
+          "price": 220.0,
           "source": "integer"
         }
       ],
       "key_resistances": [
         {
-          "price": 255.0,
+          "price": 240.0,
           "source": "integer"
         },
         {
-          "price": 260.0,
+          "price": 245.0,
           "source": "integer"
         },
         {
-          "price": 265.0,
+          "price": 250.0,
           "source": "integer"
         }
       ]
     },
     "WCC": {
       "name": "WESCO International, Inc.",
-      "current_price": 328.91,
-      "trend": "downtrend",
-      "trend_detail": "Below all EMAs (EMA20=$336, EMA50=$337, EMA200=$294)",
+      "current_price": 327.64,
+      "trend": "uptrend",
+      "trend_detail": "Above EMA20($313) & EMA50($327), near EMA200($326)",
       "stop_loss": {
-        "method": "ATR 1.0x Hard Stop",
-        "price": 320.0,
-        "pct_from_price": -2.7,
+        "method": "ATR 2.0x Hard Stop",
+        "price": 293.5,
+        "pct_from_price": -10.4,
         "type": "hard",
-        "logic": "ATR(14)=$15.00 \u2192 $328.91-($15.00\u00d71.0)=$313.91, rounded to $320.0"
+        "logic": "ATR(14)=$16.97 \u2192 $327.64-($16.97\u00d72.0)=$293.70, rounded to $293.5"
       },
       "trailing_stop": {
-        "method": "EMA(20) after reclaiming support",
-        "current_level": null,
-        "trigger_price": 345.0,
-        "note": "Not active in downtrend. Activates when price recovers above $345."
+        "method": "EMA(200) trailing",
+        "current_level": 325.67,
+        "trigger_price": null,
+        "note": "Use EMA(200) trailing as primary exit signal. Hard stop as backup below EMA20."
       },
       "take_profit": {
         "tiers": [
           {
             "level": "TP1",
-            "price": 349.0,
-            "pct_from_price": 6.1,
+            "price": 354.0,
+            "pct_from_price": 8.0,
             "allocation": "30%",
-            "source": "integer R1"
+            "source": "trend extension"
           },
           {
             "level": "TP2",
-            "price": 362.0,
-            "pct_from_price": 10.1,
+            "price": 377.0,
+            "pct_from_price": 15.1,
             "allocation": "30%",
-            "source": "integer R2"
+            "source": "previous high + integer"
           },
           {
             "level": "TP3",
             "price": null,
             "pct_from_price": null,
             "allocation": "40%",
-            "source": "EMA trailing after recovery"
+            "source": "EMA(200) trailing - let winners run"
           }
         ]
       },
       "atr": {
-        "value": 15.0,
-        "pct": 4.6,
+        "value": 16.97,
+        "pct": 5.2,
         "period": 14
       },
-      "recommended_atr_multiplier": 1.0,
+      "recommended_atr_multiplier": 2.0,
       "best_ema_scheme": "C_EMA200",
       "key_supports": [
         {
@@ -715,6 +399,243 @@
         },
         {
           "price": 345.0,
+          "source": "integer"
+        }
+      ]
+    },
+    "DASH": {
+      "name": "DoorDash, Inc.",
+      "current_price": 169.16,
+      "trend": "downtrend",
+      "trend_detail": "Below all EMAs (EMA20=$170, EMA50=$179, EMA200=$188)",
+      "stop_loss": {
+        "method": "ATR 1.0x Hard Stop",
+        "price": 165.0,
+        "pct_from_price": -2.5,
+        "type": "hard",
+        "logic": "ATR(14)=$7.15 \u2192 $169.16-($7.15\u00d71.0)=$162.01, rounded to $165.0"
+      },
+      "trailing_stop": {
+        "method": "EMA(20) after reclaiming support",
+        "current_level": null,
+        "trigger_price": 178.0,
+        "note": "Not active in downtrend. Activates when price recovers above $178."
+      },
+      "take_profit": {
+        "tiers": [
+          {
+            "level": "TP1",
+            "price": 179.0,
+            "pct_from_price": 5.8,
+            "allocation": "30%",
+            "source": "integer R1"
+          },
+          {
+            "level": "TP2",
+            "price": 186.0,
+            "pct_from_price": 10.0,
+            "allocation": "30%",
+            "source": "integer R2"
+          },
+          {
+            "level": "TP3",
+            "price": null,
+            "pct_from_price": null,
+            "allocation": "40%",
+            "source": "EMA trailing after recovery"
+          }
+        ]
+      },
+      "atr": {
+        "value": 7.15,
+        "pct": 4.2,
+        "period": 14
+      },
+      "recommended_atr_multiplier": 1.0,
+      "best_ema_scheme": "C_EMA200",
+      "key_supports": [
+        {
+          "price": 165.0,
+          "source": "integer"
+        },
+        {
+          "price": 160.0,
+          "source": "integer"
+        },
+        {
+          "price": 155.0,
+          "source": "integer"
+        }
+      ],
+      "key_resistances": [
+        {
+          "price": 175.0,
+          "source": "integer"
+        },
+        {
+          "price": 180.0,
+          "source": "integer"
+        },
+        {
+          "price": 185.0,
+          "source": "integer"
+        }
+      ]
+    },
+    "PNR": {
+      "name": "Pentair plc.",
+      "current_price": 70.54,
+      "trend": "pullback_in_uptrend",
+      "trend_detail": "Below EMA20($69) & EMA50($65), still above EMA200($72)",
+      "stop_loss": {
+        "method": "ATR 1.0x Hard Stop",
+        "price": 68.5,
+        "pct_from_price": -2.9,
+        "type": "hard",
+        "logic": "ATR(14)=$1.88 \u2192 $70.54-($1.88\u00d71.0)=$68.66, rounded to $68.5"
+      },
+      "trailing_stop": {
+        "method": "EMA(20) after reclaiming $69",
+        "current_level": null,
+        "trigger_price": 68.69,
+        "note": "Activates when price reclaims EMA20 at $69. Until then, hold with hard stop."
+      },
+      "take_profit": {
+        "tiers": [
+          {
+            "level": "TP1",
+            "price": 69.0,
+            "pct_from_price": -2.2,
+            "source": "EMA20 recovery target",
+            "allocation": "30%"
+          },
+          {
+            "level": "TP2",
+            "price": 72.0,
+            "pct_from_price": 2.1,
+            "source": "integer resistance",
+            "allocation": "30%"
+          },
+          {
+            "level": "TP3",
+            "price": null,
+            "pct_from_price": null,
+            "allocation": "40%",
+            "source": "trend trailing after reclaim"
+          }
+        ]
+      },
+      "atr": {
+        "value": 1.88,
+        "pct": 2.7,
+        "period": 14
+      },
+      "recommended_atr_multiplier": 1.0,
+      "best_ema_scheme": "A_EMA20",
+      "key_supports": [
+        {
+          "price": 65.0,
+          "source": "integer"
+        },
+        {
+          "price": 60.0,
+          "source": "integer"
+        },
+        {
+          "price": 55.0,
+          "source": "integer"
+        }
+      ],
+      "key_resistances": [
+        {
+          "price": 75.0,
+          "source": "integer"
+        },
+        {
+          "price": 80.0,
+          "source": "integer"
+        },
+        {
+          "price": 85.0,
+          "source": "integer"
+        }
+      ]
+    },
+    "INVH": {
+      "name": "Invitation Homes Inc.",
+      "current_price": 27.62,
+      "trend": "uptrend",
+      "trend_detail": "Above EMA20($27) & EMA50($27), near EMA200($27)",
+      "stop_loss": {
+        "method": "ATR 2.0x Hard Stop",
+        "price": 26.5,
+        "pct_from_price": -4.1,
+        "type": "hard",
+        "logic": "ATR(14)=$0.54 \u2192 $27.62-($0.54\u00d72.0)=$26.55, rounded to $26.5"
+      },
+      "trailing_stop": {
+        "method": "EMA(200) trailing",
+        "current_level": 27.43,
+        "trigger_price": null,
+        "note": "Use EMA(200) trailing as primary exit signal. Hard stop as backup below EMA20."
+      },
+      "take_profit": {
+        "tiers": [
+          {
+            "level": "TP1",
+            "price": 30.0,
+            "pct_from_price": 8.6,
+            "allocation": "30%",
+            "source": "trend extension"
+          },
+          {
+            "level": "TP2",
+            "price": 32.0,
+            "pct_from_price": 15.9,
+            "allocation": "30%",
+            "source": "previous high + integer"
+          },
+          {
+            "level": "TP3",
+            "price": null,
+            "pct_from_price": null,
+            "allocation": "40%",
+            "source": "EMA(200) trailing - let winners run"
+          }
+        ]
+      },
+      "atr": {
+        "value": 0.54,
+        "pct": 1.9,
+        "period": 14
+      },
+      "recommended_atr_multiplier": 2.0,
+      "best_ema_scheme": "C_EMA200",
+      "key_supports": [
+        {
+          "price": 25.0,
+          "source": "integer"
+        },
+        {
+          "price": 20.0,
+          "source": "integer"
+        },
+        {
+          "price": 15.0,
+          "source": "integer"
+        }
+      ],
+      "key_resistances": [
+        {
+          "price": 35.0,
+          "source": "integer"
+        },
+        {
+          "price": 40.0,
+          "source": "integer"
+        },
+        {
+          "price": 45.0,
           "source": "integer"
         }
       ]
