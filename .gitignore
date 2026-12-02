@@ -12,3 +12,4 @@ logs/daily_downloader.err.log
 *.bak-*
 logs/scan_*.log
 data/morning_report_data.json
+data/dynamic_stops/*.backup_*.json
