@@ -1075,4 +1075,4 @@ TAP,Consumer Staples,Beverages - Brewers,RSI,RSI 維持強勢 (50-70),,0.0,0.51,
 0003.HK,Utilities,Utilities,KDJ,KDJ 金叉,,0.0,0.5525,0.1667,0.1667,0.3001,12,713,-0.0104,7.295,7.22,7.14,7.22,2026-12-02,3,False
 1876.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,,0.0,0.51,0.1481,0.1481,0.3474,27,3221,-0.0174,6.17,6.06,5.96,6.11,2026-12-02,3,False
 0002.HK,Utilities,Utilities,BB,BB 中軌向上（上升趨勢）,,0.0,0.51,0.1321,0.1321,0.249,106,7232,0.0042,78.02,78.35,78.68,77.24,2026-12-01,3,False
-0700.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.16,0.16,0.2979,50,2269,-0.0178,345.0,338.86,332.72,341.55,2026-12-02,3,False
+0700.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,,0.0,0.5525,0.16,0.16,0.2979,50,2269,-0.0178,345.0,338.86,332.72,341.55,2026-12-02,3,False
