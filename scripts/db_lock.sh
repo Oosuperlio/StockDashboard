@@ -26,6 +26,7 @@ DB_LOCK_DIR="${DB_LOCK_DIR:-$DB_LOCK_REPO_ROOT/.db_write.lock.d}"
 DB_LOCK_TIMEOUT="${DB_LOCK_TIMEOUT:-900}"
 DB_LOCK_POLL="${DB_LOCK_POLL:-15}"
 DB_LOCK_STALE_SECS="${DB_LOCK_STALE_SECS:-900}"
+DB_LOCK_MAX_HOLD="${DB_LOCK_MAX_HOLD:-3600}"   # 硬殺/殭屍鎖的絕對上限（秒）
 DB_LOCK_EXIT_TIMEOUT=9
 
 _db_log() { echo "🔒 [$(date '+%H:%M:%S')] $*"; }
@@ -42,7 +43,17 @@ _db_owner_alive_heartbeat() {
 
 _db_reclaim_if_stale() {
   [ -d "$DB_LOCK_DIR" ] || return 0
-  _db_owner_alive_heartbeat && return 1
+  local now
+  now=$(date +%s)
+  # 絕對上限：持鎖超過 DB_LOCK_MAX_HOLD 一律視為殭屍（涵蓋「硬殺後 heartbeat keeper
+  # 因父進程成 zombie 而繼續跳動」的邊界情況，避免鎖永久卡死）
+  local owner_mtime
+  owner_mtime=$(stat -c %Y "$DB_LOCK_DIR/owner" 2>/dev/null || echo "$now")
+  if [ $(( now - owner_mtime )) -ge "$DB_LOCK_MAX_HOLD" ]; then
+    _db_log "⚠️ 鎖已持有 $(( now - owner_mtime ))s ≥ 上限 ${DB_LOCK_MAX_HOLD}s，強制回收"
+  else
+    _db_owner_alive_heartbeat && return 1
+  fi
   local owner_info=""
   [ -f "$DB_LOCK_DIR/owner" ] && owner_info="$(tr '\n' ' ' < "$DB_LOCK_DIR/owner" 2>/dev/null)"
   _db_log "⚠️ 偵測到殭屍鎖（heartbeat 超過 ${DB_LOCK_STALE_SECS}s 未更新）：${owner_info:-unknown}，回收中…"
@@ -76,8 +87,12 @@ db_lock_acquire() {
         echo "cwd=$PWD"
       } > "$DB_LOCK_DIR/owner" 2>/dev/null || true
       : > "$DB_LOCK_DIR/heartbeat" 2>/dev/null || true
-      # heartbeat keeper：獨立進程，持鎖者崩潰即停止
-      ( while :; do sleep 30; touch "$DB_LOCK_DIR/heartbeat" 2>/dev/null || exit 0; done ) &
+      # heartbeat keeper：獨立進程，持鎖者死亡即停止（避免硬殺後鎖永久卡住）
+      ( while :; do
+          sleep 30
+          kill -0 "$PPID" 2>/dev/null || exit 0
+          touch "$DB_LOCK_DIR/heartbeat" 2>/dev/null || exit 0
+        done ) &
       echo "$!" > "$DB_LOCK_DIR/heartbeat_pid" 2>/dev/null || true
       export DB_LOCK_HELD=1
       export DB_LOCK_OWNER_TOKEN="$$-$(date +%s)"

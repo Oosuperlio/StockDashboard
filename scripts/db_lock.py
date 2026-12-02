@@ -33,6 +33,7 @@ EXIT_TIMEOUT = 9
 DEFAULT_TIMEOUT = 900
 DEFAULT_POLL = 15
 DEFAULT_STALE = 900
+DEFAULT_MAX_HOLD = 3600
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 LOCK_DIR = Path(os.environ.get("DB_LOCK_DIR") or (REPO_ROOT / ".db_write.lock.d"))
@@ -49,11 +50,12 @@ def _log(msg: str) -> None:
 class DbLock:
     def __init__(self, reason: str = "unspecified", timeout: float | None = None,
                  poll: float | None = None, stale: float | None = None,
-                 lock_dir: Path | None = None):
+                 max_hold: float | None = None, lock_dir: Path | None = None):
         self.reason = reason
         self.timeout = float(timeout if timeout is not None else os.environ.get("DB_LOCK_TIMEOUT", DEFAULT_TIMEOUT))
         self.poll = float(poll if poll is not None else os.environ.get("DB_LOCK_POLL", DEFAULT_POLL))
         self.stale = float(stale if stale is not None else os.environ.get("DB_LOCK_STALE_SECS", DEFAULT_STALE))
+        self.max_hold = float(max_hold if max_hold is not None else os.environ.get("DB_LOCK_MAX_HOLD", DEFAULT_MAX_HOLD))
         self.lock_dir = Path(lock_dir) if lock_dir else LOCK_DIR
         self.held = False
         self._hb_stop = threading.Event()
@@ -84,7 +86,12 @@ class DbLock:
             age = time.time() - hb.stat().st_mtime
         except OSError:
             age = float("inf")
-        if age < self.stale:
+        try:
+            held_for = time.time() - (self.lock_dir / "owner").stat().st_mtime
+        except OSError:
+            held_for = float("inf")
+        # 絕對上限：持鎖超過 max_hold 一律回收（涵蓋硬殺後 heartbeat 仍跳動的邊界情況）
+        if age < self.stale and held_for < self.max_hold:
             return False
         owner = ""
         try:
