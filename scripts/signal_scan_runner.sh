@@ -133,20 +133,34 @@ if [ -d "$SCRIPT_DIR/data/signals" ]; then
         git commit -m "🤖 auto: update daily signal results [$(date '+%Y-%m-%d %H:%M')]"
         echo "🚂 推送至 GitHub（版本歷史）..."
 
-        # 5b：push 前 fetch + rebase，消除 non-fast-forward（絕不 force）
-        if ! GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git fetch origin main 2>&1; then
-            echo "❌ git fetch 失敗 — 請檢查 GitHub 憑證 / 網絡（remote: $(git remote get-url origin 2>/dev/null)）" >&2
-            PUSH_FAILED=1
-        elif ! GIT_TERMINAL_PROMPT=0 git rebase origin/main 2>&1; then
+        # 5b：push 前同步遠端（pull --rebase --autostash），消除 non-fast-forward
+        # autostash：cron 工作樹常有其他 job 未提交的 data 檔變更（如 last_update_report.txt），
+        # 不帶 autostash 的 rebase 會直接失敗 "cannot rebase: You have unstaged changes"。
+        # 絕不使用 --force / reset --hard。
+        SYNC_OK=1
+        if ! GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git -c rebase.autoStash=true pull --rebase origin main 2>&1; then
             git rebase --abort 2>/dev/null || true
-            echo "❌ rebase origin/main 失敗（可能有衝突）— 已 abort，未 push，未強制覆蓋任何 commit" >&2
-            PUSH_FAILED=1
-        # GIT_TERMINAL_PROMPT=0：cron 無 tty，避免卡在憑證/密語輸入
-        elif ! GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git push origin main 2>&1; then
-            echo "❌ git push 失敗 — 詳細錯誤見上方輸出。請檢查 GitHub 憑證（remote URL / credential store）" >&2
-            PUSH_FAILED=1
+            echo "❌ git pull --rebase origin main 失敗（網絡或衝突）— 已 abort，未 push，未覆蓋任何 commit" >&2
+            SYNC_OK=0
+        fi
+
+        if [ "$SYNC_OK" = "1" ]; then
+            # GIT_TERMINAL_PROMPT=0：cron 無 tty，避免卡在憑證/密語輸入
+            if GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git push origin main 2>&1; then
+                echo "✅ git push 成功"
+            else
+                echo "⚠️ 首次 push 被拒（可能期間有別的 writer 推送）— 重試一次：pull --rebase 後再 push" >&2
+                if GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git -c rebase.autoStash=true pull --rebase origin main 2>&1 \
+                   && GIT_TERMINAL_PROMPT=0 run_limited "$PUSH_TIMEOUT" git push origin main 2>&1; then
+                    echo "✅ git push 成功（重試後）"
+                else
+                    git rebase --abort 2>/dev/null || true
+                    echo "❌ git push 失敗（重試後仍失敗）— 未使用 --force，請檢查 GitHub 憑證（remote URL / credential store）" >&2
+                    PUSH_FAILED=1
+                fi
+            fi
         else
-            echo "✅ git push 成功"
+            PUSH_FAILED=1
         fi
     else
         echo "⏭️  信號數據無變更，跳過 git push"
