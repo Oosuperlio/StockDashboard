@@ -57,6 +57,16 @@ if [ -z "${RAILWAY_CLI:-}" ]; then
   done
 fi
 
+# Railway 憑證：容許以檔案提供 token，避免 token 出現在 cron 命令列或對話紀錄中。
+# 依序：(1) 已有 RAILWAY_TOKEN env → 直接用；(2) 讀 profile state 的 railway_token.txt。
+# 絕對不 echo / log token 值，只講「已載入 / 未設定」。
+PROFILE_STATE_DIR="${HERMES_PROFILE_DIR:-$HOME/AppData/Local/hermes/profiles/the-brain}/state"
+if [ -z "${RAILWAY_TOKEN:-}" ] && [ -f "$PROFILE_STATE_DIR/railway_token.txt" ]; then
+  RAILWAY_TOKEN="$(tr -d '\r\n' < "$PROFILE_STATE_DIR/railway_token.txt")"
+  export RAILWAY_TOKEN
+  echo "🔑 已從 $PROFILE_STATE_DIR/railway_token.txt 載入 RAILWAY_TOKEN（值不顯示）"
+fi
+
 echo "🔁 [$(date '+%Y-%m-%d %H:%M:%S %Z')] 信號掃描啟動..."
 
 # 步驟 1：清除 Python 位元組碼緩存（確保不使用舊 .pyc）
