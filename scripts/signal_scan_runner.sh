@@ -186,16 +186,19 @@ fi
 # 步驟 6：直接上傳到 Railway 觸發部署（git push 的 webhook 已失效）
 echo "🚀 上傳至 Railway 觸發部署..."
 if [ -n "${RAILWAY_CLI:-}" ] && [ -x "$RAILWAY_CLI" ]; then
-  # 6a：先驗證登入狀態（20s 上限）— 未登入時 railway up 會卡在互動提示，浪費 300s
+  # 6a：驗證憑證 — 注意 project token 下 `whoami`（帳號層）必然 Unauthorized，
+  # 但 `status --json`（專案層）會成功。所以以 status 為準，whoami 只用於診斷。
   set +e
-  run_limited 20 "$RAILWAY_CLI" whoami >/dev/null 2>&1
+  run_limited 30 "$RAILWAY_CLI" status --json >/dev/null 2>&1
   RAILWAY_AUTH=$?
   set -e
   if [ "$RAILWAY_AUTH" != "0" ]; then
-    echo "⚠️ Railway CLI 未登入（whoami exit=$RAILWAY_AUTH）— 跳過部署。"
-    echo "   需要設定環境變數 RAILWAY_TOKEN（project token）或 RAILWAY_API_TOKEN（account token），或執行 railway login。"
+    echo "⚠️ Railway 憑證不可用（status exit=$RAILWAY_AUTH）— 跳過部署。"
+    echo "   設定 RAILWAY_TOKEN（project token）至 state/railway_token.txt，或 RAILWAY_API_TOKEN，或執行 railway login。"
   else
-    run_limited "$DEPLOY_TIMEOUT" "$RAILWAY_CLI" up 2>&1 || echo "⚠️ railway up 失敗或逾時（>${DEPLOY_TIMEOUT}s）"
+    # --detach：唔跟 build log（Hobby build 30+ 分鐘，會撞 DEPLOY_TIMEOUT）
+    run_limited "$DEPLOY_TIMEOUT" "$RAILWAY_CLI" up --service stock-dashboard --environment production --detach -y 2>&1 \
+      || echo "⚠️ railway up 失敗或逾時（>${DEPLOY_TIMEOUT}s）"
   fi
 else
   echo "⚠️ 找不到 railway CLI（RAILWAY_CLI 未設定或不可執行），跳過部署"
