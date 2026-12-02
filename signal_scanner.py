@@ -1129,9 +1129,9 @@ def _save_signals_for_dashboard(signals, args):
     # 部分掃描（--ticker/--tickers）只涵蓋少數股票：不可用本次結果覆寫當日完整 CSV
     partial_scan = bool(getattr(args, "ticker", None) or getattr(args, "tickers", None))
 
-    def _merge_by_symbol(path, new_df, keep_date=None):
+    def _merge_by_symbol(path, new_df):
         """以 symbol 為鍵 upsert：保留既有列（本次未掃到的 symbol），附加本次結果。
-        用於部分掃描與合併檔，避免把當日完整 CSV 壓成 header-only（2026-12-02 事故）。"""
+        用於部分掃描，避免把當日完整 CSV 壓成 header-only（2026-12-02 事故）。"""
         if not path.exists():
             new_df.to_csv(path, index=False)
             return len(new_df)
@@ -1140,8 +1140,6 @@ def _save_signals_for_dashboard(signals, args):
         except Exception:
             new_df.to_csv(path, index=False)
             return len(new_df)
-        if keep_date:
-            old_df = old_df[old_df["date"].astype(str).str.startswith(str(keep_date))]
         if old_df.empty:
             new_df.to_csv(path, index=False)
             return len(new_df)
@@ -1164,30 +1162,46 @@ def _save_signals_for_dashboard(signals, args):
 
         if partial_scan or df_part.empty:
             count = _merge_by_symbol(dated_path, df_part)
-            if df_part.empty and dated_path.exists():
+            if df_part.empty:
                 print(f"  ⏭️ {market_label}: 本次無信號，保留既有 {dated_path.name}（{count} 行，未覆寫）")
+            elif count > 0:
+                print(f"  ✅ {market_label}: {count} 個信號 -> {dated_path.name}（部分掃描，已合併）")
         else:
             df_part.to_csv(dated_path, index=False)
             count = len(df_part)
+            if count > 0:
+                print(f"  ✅ {market_label}: {count} 個信號 -> {dated_path.name}")
 
         if scanned:
             df_part.to_csv(latest_path, index=False)  # Only overwrite latest when scanned
         elif not latest_path.exists() and df_part.empty:
             df_part.to_csv(latest_path, index=False)  # Create initial stub if missing
 
-        if count > 0:
-            print(f"  ✅ {market_label}: {count} 個信號 -> {dated_path.name}")
-
-    # Also save combined（合併檔按 symbol upsert，保留另一市場／其他掃描的既有列）
-    if not df.empty:
-        combined_dated = base_dir / f"daily_signals_all_{today}.csv"
-        combined_latest = base_dir / "latest_signals_all.csv"
-        merged_n = _merge_by_symbol(combined_dated, df)
-        _merge_by_symbol(combined_latest, df, keep_date=today)
-        print(f"  ✅ 合計: {len(df)} 個信號（本次）-> {combined_dated.name}（合併後 {merged_n} 行）")
-
     _save_market(df_us, "us", scanned_us)
     _save_market(df_hk, "hk", scanned_hk)
+
+    # 合併檔：由「今日 us / hk 具名檔」的聯集重建。
+    # 這樣只掃一個市場時不會把另一市場的 latest_all 沖走（2026-12-02 事故的第二次變形），
+    # 亦保證 daily_signals_all_<date>.csv 的內容 = us + hk 當日檔案的真實聯集。
+    frames = []
+    for _lbl in ("us", "hk"):
+        _p = base_dir / f"daily_signals_{_lbl}_{today}.csv"
+        if not _p.exists():
+            continue
+        try:
+            _d = pd.read_csv(_p, dtype=str).fillna("")
+        except Exception as _e:
+            print(f"  ⚠️ 讀取 {_p.name} 失敗: {_e}")
+            continue
+        if not _d.empty:
+            frames.append(_d)
+    if frames:
+        combined = pd.concat(frames, ignore_index=True).drop_duplicates(subset="symbol", keep="last")
+        combined_dated = base_dir / f"daily_signals_all_{today}.csv"
+        combined_latest = base_dir / "latest_signals_all.csv"
+        combined.to_csv(combined_dated, index=False)
+        combined.to_csv(combined_latest, index=False)
+        print(f"  ✅ 合計: {len(combined)} 個信號 -> {combined_dated.name}（us+hk 聯集）")
 
     # ── ③ Save sector total counts JSON for Dashboard sector breakdown ──
     try:
