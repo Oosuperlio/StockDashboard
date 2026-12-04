@@ -1,0 +1,99 @@
+symbol,sector,subsector,indicator,signal,pattern,pattern_conf,confidence,win_rate,win_rate_stock,win_rate_sector,stock_n,sector_n,avg_return,price,tp1_price,tp2_price,sl_price,date,tier,volume_confirmed
+2382.HK,Commerce & Industry,Commerce & Industry,BB,價格在 BB 中軌上方,None,0.0,0.425,0.7143,0.7143,0.4653,14,331,0.0349,64.85,67.11,69.38,64.2,2026-12-04,2,True
+1211.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 超賣區域 (30),None,0.0,0.5249999999999999,0.5652,,0.5652,0,23,0.0112,55.75,56.37,57.0,55.19,2026-12-02,2,True
+1658.HK,Finance,Finance,RSI,RSI 加速上升,None,0.0,0.5525,0.4889,,0.4889,0,45,0.019,5.415,5.52,5.62,5.36,2026-12-04,2,True
+2018.HK,Commerce & Industry,Commerce & Industry,BB,價格在 BB 中軌上方,None,0.0,0.425,0.4653,,0.4653,0,331,0.0092,36.04,36.37,36.7,35.68,2026-12-03,2,True
+1093.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.5875,0.5875,0.3356,80,3424,0.0389,8.485,8.82,9.15,8.4,2026-12-04,3,False
+1177.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.5667,0.5667,0.3474,90,3221,0.032,6.125,6.32,6.52,6.06,2026-12-04,3,False
+2269.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 上穿 50 中性線,None,0.0,0.4675,0.5556,0.5556,0.3032,9,376,0.0011,46.3,46.35,46.4,45.84,2026-12-02,3,False
+1088.HK,Commerce & Industry,Commerce & Industry,KDJ,KDJ 金叉,None,0.0,0.5525,0.5455,0.5455,0.3295,11,437,0.0218,39.36,40.22,41.08,38.97,2026-12-03,3,False
+0857.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.5213,0.5213,0.2979,94,2269,0.0152,9.61,9.76,9.9,9.51,2026-12-02,3,False
+0939.HK,Finance,Finance,KDJ,KDJ 金叉,None,0.0,0.5525,0.5,0.5,0.403,6,67,0.0182,10.04,10.22,10.41,9.94,2026-12-04,3,False
+0288.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 上穿 50 中性線,None,0.0,0.4675,0.5,0.5,0.3032,6,376,-0.0033,6.805,6.78,6.76,6.74,2026-12-02,3,False
+0175.HK,Commerce & Industry,Commerce & Industry,BB,BB 跌破下軌 (超賣),None,0.0,0.45499999999999996,0.5,0.5,0.2736,6,212,0.0331,11.86,12.25,12.65,11.74,2026-12-04,3,False
+0267.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.4615,0.4615,0.2979,39,2269,0.0155,12.13,12.32,12.51,12.01,2026-12-04,3,False
+0669.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.4545,0.4545,0.2979,66,2269,0.015,144.9,147.07,149.25,143.45,2026-12-04,3,False
+0992.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.4512,0.4512,0.2979,82,2269,0.0152,19.03,19.32,19.61,18.84,2026-12-03,3,False
+1378.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.4459,0.4459,0.2979,74,2269,0.0101,17.17,17.34,17.52,17.0,2026-12-03,3,False
+0738.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.4454,,0.4454,0,238,0.006,0.285,0.29,0.29,0.28,2026-12-03,3,True
+9961.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.4454,,0.4454,0,238,0.006,319.6,321.52,323.44,316.4,2026-12-02,3,True
+0017.HK,Properties,Properties,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.4444,,0.4444,0,36,0.0111,2.085,2.11,2.13,2.06,2026-12-03,3,False
+0688.HK,Properties,Properties,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.4444,,0.4444,0,36,0.0111,11.03,11.15,11.27,10.92,2026-12-03,3,False
+1109.HK,Properties,Properties,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.4444,,0.4444,0,36,0.0111,28.86,29.18,29.5,28.57,2026-12-03,3,False
+9633.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 動能加速（強勢區）,None,0.0,0.51,0.4286,0.4286,0.33,7,609,0.0157,47.04,47.78,48.52,46.57,2026-12-02,3,False
+2628.HK,Finance,Finance,BB,價格在 BB 中軌上方,None,0.0,0.425,0.4071,0.4071,0.3206,113,1123,0.0146,23.46,23.8,24.15,23.23,2026-12-02,3,False
+3968.HK,Finance,Finance,KDJ,KDJ 金叉,None,0.0,0.5525,0.403,,0.403,0,67,0.1347,52.2,59.23,66.26,51.68,2026-12-02,3,False
+0883.HK,Commerce & Industry,Commerce & Industry,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.4,0.4,0.2944,5,180,-0.0143,21.14,20.84,20.54,20.93,2026-12-04,3,False
+0005.HK,Finance,Finance,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.3846,,0.3846,0,26,0.0179,130.8,133.14,135.48,129.49,2026-12-02,3,False
+2318.HK,Finance,Finance,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.3571,0.3571,0.3169,98,1016,0.0046,52.3,52.54,52.78,51.78,2026-12-03,3,False
+2314.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 超賣區域 (30),None,0.0,0.5249999999999999,0.3538,,0.3538,0,65,0.0062,2.815,2.83,2.85,2.79,2026-12-04,3,False
+2388.HK,Finance,Finance,RSI,RSI 加速上升,None,0.0,0.5525,0.35,0.35,0.3058,40,497,0.0087,46.36,46.76,47.17,45.9,2026-12-04,3,False
+0293.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,14.48,14.55,14.62,14.34,2026-12-02,3,False
+0912.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,1.27,1.28,1.28,1.26,2026-12-03,3,False
+0999.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,7.675,7.71,7.75,7.6,2026-12-04,3,False
+1766.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,5.62,5.65,5.67,5.56,2026-12-04,3,False
+1900.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,0.157,0.16,0.16,0.16,2026-12-04,3,False
+2038.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,13.47,13.53,13.6,13.34,2026-12-04,3,False
+2111.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,2.295,2.31,2.32,2.27,2026-12-04,3,False
+2698.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,26.66,26.79,26.92,26.39,2026-12-02,3,False
+3309.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3474,,0.3474,0,3221,0.0048,0.985,0.99,0.99,0.98,2026-12-04,3,False
+0823.HK,Properties,Properties,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.339,0.339,0.2935,118,1029,-0.0019,39.64,39.56,39.49,39.24,2026-12-04,3,False
+0467.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.3356,,0.3356,0,3424,0.0036,0.415,0.42,0.42,0.41,2026-12-04,3,False
+0151.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 維持超賣,Support,0.7,0.87,0.3333,,0.3333,0,6,0.0063,2.25,2.26,2.28,2.23,2026-12-02,3,False
+3988.HK,Finance,Finance,BB,BB 跌破下軌 (超賣),None,0.0,0.45499999999999996,0.3333,0.3333,0.375,6,32,0.0269,5.845,6.0,6.16,5.79,2026-12-03,3,False
+1024.HK,Commerce & Industry,Commerce & Industry,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.3333,0.3333,0.2944,6,180,-0.0048,20.82,20.72,20.62,20.61,2026-12-04,3,False
+0889.HK,Commerce & Industry,Commerce & Industry,BB,價格在 BB 中軌上方,None,0.0,0.425,0.329,,0.329,0,3918,0.0031,0.305,0.31,0.31,0.3,2026-12-04,3,False
+2338.HK,Commerce & Industry,Commerce & Industry,BB,價格在 BB 中軌上方,None,0.0,0.425,0.329,,0.329,0,3918,0.0031,21.9,21.97,22.04,21.68,2026-12-03,3,False
+0388.HK,Finance,Finance,RSI,RSI 加速上升,None,0.0,0.5525,0.3286,0.3286,0.3058,70,497,0.0028,364.4,365.42,366.44,360.76,2026-12-03,3,False
+1299.HK,Finance,Finance,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.3256,0.3256,0.3169,86,1016,0.0038,75.55,75.84,76.12,74.79,2026-12-03,3,False
+0012.HK,Properties,Properties,RSI,RSI 加速上升,None,0.0,0.5525,0.3243,0.3243,0.261,74,567,0.0089,28.96,29.22,29.48,28.67,2026-12-04,3,False
+0016.HK,Properties,Properties,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.3243,0.3243,0.2935,148,1029,0.0063,109.6,110.29,110.98,108.5,2026-12-04,3,False
+3328.HK,Finance,Finance,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.3217,,0.3217,0,976,0.0474,8.642,9.05,9.46,8.56,2026-12-02,3,False
+1788.HK,Finance,Finance,BB,價格在 BB 中軌上方,None,0.0,0.425,0.3206,,0.3206,0,1123,0.0348,2.97,3.07,3.18,2.94,2026-12-03,3,False
+2601.HK,Finance,Finance,BB,價格在 BB 中軌上方,None,0.0,0.425,0.3206,,0.3206,0,1123,0.0348,27.2,28.15,29.09,26.93,2026-12-02,3,False
+1009.HK,Properties,Properties,RSI,RSI 加速上升,None,0.0,0.5525,0.3088,,0.3088,0,68,0.0,1.05,1.05,1.05,1.04,2026-12-04,3,True
+1288.HK,Finance,Finance,RSI,RSI 加速上升,None,0.0,0.5525,0.3058,,0.3058,0,497,0.0051,6.6,6.63,6.67,6.53,2026-12-04,3,False
+2611.HK,Finance,Finance,RSI,RSI 加速上升,None,0.0,0.5525,0.3058,,0.3058,0,497,0.0051,12.02,12.08,12.14,11.9,2026-12-03,3,False
+2138.HK,Commerce & Industry,Commerce & Industry,KDJ,KDJ 超賣區金叉,None,0.0,0.5599999999999999,0.3046,,0.3046,0,151,-0.001,0.42,0.42,0.42,0.42,2026-12-03,3,False
+0006.HK,Utilities,Utilities,KDJ,KDJ 金叉,None,0.0,0.5525,0.3,0.3,0.3001,10,713,0.0005,66.65,66.68,66.72,65.98,2026-12-02,3,False
+0960.HK,Properties,Properties,BB,價格在 BB 中軌上方,None,0.0,0.425,0.2987,0.2987,0.2884,77,1158,-0.0029,3.805,3.79,3.78,3.77,2026-12-03,3,False
+2899.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2985,0.2985,0.2979,67,2269,-0.0043,25.32,25.21,25.1,25.07,2026-12-03,3,False
+0570.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,1.1,1.1,1.1,1.09,2026-12-03,3,False
+1787.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,16.36,16.35,16.35,16.2,2026-12-03,3,False
+1797.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,27.46,27.45,27.44,27.19,2026-12-02,3,False
+1800.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,2.97,2.97,2.97,2.94,2026-12-03,3,False
+1877.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,13.97,13.96,13.96,13.83,2026-12-04,3,False
+2068.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,1.43,1.43,1.43,1.42,2026-12-03,3,False
+2096.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,10.27,10.27,10.26,10.17,2026-12-03,3,False
+2238.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,1.795,1.79,1.79,1.78,2026-12-03,3,False
+2600.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2979,,0.2979,0,2269,-0.0004,6.26,6.26,6.25,6.2,2026-12-03,3,False
+0083.HK,Properties,Properties,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.2979,,0.2979,0,940,-0.0005,10.39,10.38,10.38,10.29,2026-12-02,3,False
+1113.HK,Properties,Properties,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.2955,0.2955,0.2979,88,940,0.0032,49.38,49.54,49.7,48.89,2026-12-04,3,False
+0001.HK,Commerce & Industry,Commerce & Industry,MACD,MACD 金叉 (空頭區),None,0.0,0.42,0.2944,,0.2944,0,180,-0.0022,66.05,65.9,65.76,65.39,2026-12-04,3,False
+1000.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 維持超賣,None,0.0,0.385,0.2895,,0.2895,0,152,-0.0003,0.33,0.33,0.33,0.33,2026-12-03,3,False
+2020.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.2791,0.2791,0.3356,43,3424,-0.0067,80.65,80.11,79.57,79.84,2026-12-04,3,False
+0040.HK,Commerce & Industry,Commerce & Industry,BB,BB 跌破下軌 (超賣),None,0.0,0.45499999999999996,0.2736,,0.2736,0,212,-0.0061,0.63,0.63,0.62,0.62,2026-12-02,3,False
+2688.HK,Utilities,Utilities,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.2697,0.2697,0.2471,89,8831,0.0062,49.44,49.75,50.05,48.95,2026-12-03,3,False
+2007.HK,Properties,Properties,RSI,RSI 加速上升,None,0.0,0.5525,0.261,,0.261,0,567,-0.001,0.111,0.11,0.11,0.11,2026-12-03,3,False
+2202.HK,Properties,Properties,RSI,RSI 加速上升,None,0.0,0.5525,0.261,,0.261,0,567,-0.001,1.795,1.79,1.79,1.78,2026-12-04,3,False
+1044.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.2603,0.2603,0.3356,146,3424,0.0054,21.28,21.39,21.51,21.07,2026-12-04,3,False
+0902.HK,Utilities,Utilities,RSI,RSI 加速上升,None,0.0,0.5525,0.2565,,0.2565,0,4905,0.0041,5.905,5.93,5.95,5.85,2026-12-04,3,False
+2638.HK,Utilities,Utilities,RSI,RSI 加速上升,None,0.0,0.5525,0.2565,,0.2565,0,4905,0.0041,6.335,6.36,6.39,6.27,2026-12-03,3,False
+1209.HK,Properties,Properties,RSI,RSI 加速上升,None,0.0,0.5525,0.2419,0.2419,0.261,62,567,-0.0174,38.2,37.54,36.87,37.82,2026-12-03,3,False
+1997.HK,Properties,Properties,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.24,0.24,0.2935,75,1029,-0.004,33.42,33.29,33.15,33.09,2026-12-04,3,False
+0101.HK,Properties,Properties,RSI,RSI 超賣區域 (30),None,0.0,0.5249999999999999,0.2381,,0.2381,0,21,0.0003,5.99,5.99,5.99,5.93,2026-12-04,3,False
+9988.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2353,0.2353,0.2979,34,2269,-0.0206,86.2,84.42,82.65,85.34,2026-12-03,3,False
+1398.HK,Finance,Finance,RSI,RSI 維持強勢 (50-70),None,0.0,0.51,0.2349,0.2349,0.3169,166,1016,0.0053,7.775,7.82,7.86,7.7,2026-12-04,3,False
+1038.HK,Utilities,Utilities,BB,價格在 BB 中軌上方,None,0.0,0.425,0.2292,0.2292,0.246,144,9864,-0.0018,73.0,72.87,72.74,72.27,2026-12-03,3,False
+0241.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2258,0.2258,0.2979,31,2269,-0.0018,2.66,2.66,2.65,2.63,2026-12-02,3,False
+0322.HK,Commerce & Industry,Commerce & Industry,KDJ,KDJ 金叉,None,0.0,0.5525,0.2222,0.2222,0.3295,9,437,-0.0064,13.43,13.34,13.26,13.3,2026-12-02,3,False
+6618.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2222,0.2222,0.2979,27,2269,-0.0082,34.76,34.47,34.19,34.41,2026-12-02,3,False
+2319.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2174,0.2174,0.2979,46,2269,-0.0086,22.26,22.07,21.88,22.04,2026-12-04,3,False
+2313.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.2083,0.2083,0.3474,48,3221,-0.0246,42.16,41.12,40.09,41.74,2026-12-04,3,False
+0868.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.2045,0.2045,0.2979,44,2269,-0.0122,7.565,7.47,7.38,7.49,2026-12-02,3,False
+0386.HK,Commerce & Industry,Commerce & Industry,KDJ,KDJ 金叉,None,0.0,0.5525,0.2,0.2,0.3295,10,437,-0.0012,4.455,4.45,4.44,4.41,2026-12-03,3,False
+0002.HK,Utilities,Utilities,KDJ,KDJ 金叉,None,0.0,0.5525,0.1667,0.1667,0.3001,6,713,0.0089,78.4,79.1,79.8,77.62,2026-12-03,3,False
+0003.HK,Utilities,Utilities,KDJ,KDJ 金叉,None,0.0,0.5525,0.1667,0.1667,0.3001,12,713,-0.0104,7.295,7.22,7.14,7.22,2026-12-02,3,False
+0700.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.16,0.16,0.2979,50,2269,-0.0178,341.8,335.72,329.63,338.38,2026-12-03,3,False
+1876.HK,Commerce & Industry,Commerce & Industry,BB,BB 中軌向上（上升趨勢）,None,0.0,0.51,0.1481,0.1481,0.3474,27,3221,-0.0174,6.17,6.06,5.96,6.11,2026-12-02,3,False
+0762.HK,Commerce & Industry,Commerce & Industry,RSI,RSI 加速上升,None,0.0,0.5525,0.1176,0.1176,0.2979,51,2269,-0.0046,5.29,5.27,5.24,5.24,2026-12-03,3,False
