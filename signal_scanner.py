@@ -271,13 +271,25 @@ def load_ticker_sector_map() -> Tuple[Dict[str, str], Dict[str, str]]:
         _cached_count = 0
 
     # ── ② Wikipedia fallback（未在快取中的 SP500 + HSI 股票）──
-    sp500 = fetch_sp500_sectors()
-    hsi = fetch_hsi_sectors()
-    for _, row in pd.concat([sp500, hsi], ignore_index=True).iterrows():
-        tk = str(row['ticker']).strip()
-        if tk not in sector_map:
-            sector_map[tk] = row['sector'] if pd.notna(row['sector']) else 'Unknown'
-            subsector_map[tk] = row['subsector'] if pd.notna(row['subsector']) else 'Unknown'
+    # 2026-12-10 修正：Wikipedia 只是「補漏」的第 2 層，不是必要數據源。
+    # 舊版無 try/except，一次 SSL 抖動（UNEXPECTED_EOF_WHILE_READING）就讓整個
+    # 掃描（連港股）在載入 sector map 時 crash → cron 全滅、零報告。
+    # 快取 layer ① 已覆蓋 ~1,100 檔，Wikipedia 失敗時應只降級、不可致命。
+    _wiki_frames = []
+    for _fetcher, _name in ((fetch_sp500_sectors, 'SP500'), (fetch_hsi_sectors, 'HSI')):
+        try:
+            _wiki_frames.append(_fetcher())
+        except Exception as _e:
+            print(f"⚠️  {_name} sector fallback 失敗（忽略，改用快取）：{type(_e).__name__}: {str(_e)[:120]}")
+    if _wiki_frames:
+        try:
+            for _, row in pd.concat(_wiki_frames, ignore_index=True).iterrows():
+                tk = str(row['ticker']).strip()
+                if tk not in sector_map:
+                    sector_map[tk] = row['sector'] if pd.notna(row['sector']) else 'Unknown'
+                    subsector_map[tk] = row['subsector'] if pd.notna(row['subsector']) else 'Unknown'
+        except Exception as _e:
+            print(f"⚠️  Wikipedia sector merge 失敗（忽略）：{type(_e).__name__}: {str(_e)[:120]}")
 
     # ── ③ Wikipedia Nasdaq-100 fallback ──
     headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}

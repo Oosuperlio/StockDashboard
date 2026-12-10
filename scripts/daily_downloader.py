@@ -56,20 +56,48 @@ def _has_valid_data(row) -> bool:
     return False
 
 
-def check_recent_splits(tickers: list) -> list:
+def check_recent_splits(tickers: list, deadline_s: float = 90.0) -> list:
     """Return tickers that had a stock split in the last 30 days.
-    These need full history re-download with auto_adjust=True."""
-    recent = []
-    for tk in tickers:
+    These need full history re-download with auto_adjust=True.
+
+    2026-12-10 修正：原本逐隻同步呼叫 yf.Ticker(tk).splits，yfinance 內建重試 +
+    無 socket timeout，只要 Yahoo 慢或限流就會無限拖住整個下載器
+    （2026-12-08 07:21 那次就是卡死在這裡，殭屍鎖持有 193,206 秒，
+    令 DB 停更 4 個交易日）。改為 8 執行緒並行 + 整體 deadline，
+    超時就放棄 split 檢查（這只是加分項，不應阻塞數據更新）。
+    """
+    if os.environ.get("SKIP_SPLIT_CHECK") == "1":
+        log.info("SKIP_SPLIT_CHECK=1 — 跳過 split 檢查")
+        return []
+
+    import concurrent.futures
+    cutoff = datetime.now().date() - timedelta(days=30)
+
+    def _one(tk):
         try:
-            t = yf.Ticker(tk)
-            splits = t.splits
-            if not splits.empty:
-                last_split = splits.index[-1]
-                if last_split.date() >= (datetime.now().date() - timedelta(days=30)):
-                    recent.append(tk)
+            splits = yf.Ticker(tk).splits
+            if not splits.empty and splits.index[-1].date() >= cutoff:
+                return tk
         except Exception:
-            continue
+            return None
+        return None
+
+    recent = []
+    ex = concurrent.futures.ThreadPoolExecutor(max_workers=8)
+    try:
+        futs = {ex.submit(_one, tk): tk for tk in tickers}
+        done, pending = concurrent.futures.wait(futs, timeout=deadline_s)
+        for f in done:
+            try:
+                if f.result():
+                    recent.append(f.result())
+            except Exception:
+                continue
+        if pending:
+            log.warning("split 檢查超時（%ds），放棄 %d 隻未完成者，繼續下載數據",
+                        deadline_s, len(pending))
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
     return recent
 
 
